@@ -1,4 +1,4 @@
-# node-red-contrib-scrokroad
+# @scrokroad/node-red-scrokroad
 
 A Node-RED node that sends chat requests to [Scrokroad](https://scrokroad.com/?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme) and returns the reply.
 
@@ -6,10 +6,10 @@ Scrokroad serves open-weight models, including uncensored variants, through one 
 
 ## Install
 
-In Node-RED: **Menu → Manage palette → Install**, search `node-red-contrib-scrokroad`. Or, in your Node-RED user directory (usually `~/.node-red`):
+In Node-RED: **Menu → Manage palette → Install**, search `@scrokroad/node-red-scrokroad`. Or, in your Node-RED user directory (usually `~/.node-red`):
 
 ```bash
-npm install node-red-contrib-scrokroad
+npm install @scrokroad/node-red-scrokroad
 ```
 
 Requires Node-RED 3.0 or later and Node.js 18 or later.
@@ -20,7 +20,7 @@ Requires Node-RED 3.0 or later and Node.js 18 or later.
 2. Drop a **scrokroad chat** node (palette category **AI**), open it, and add a **Scrokroad** config node with the key. Node-RED keeps the key as a credential, outside the flow file.
 3. Deploy, then press the refresh button next to **Model** to list the models your key can call. That calls `GET /models`, runs no inference and costs nothing.
 
-Or import the example: **Menu → Import → Examples → node-red-contrib-scrokroad → chat**.
+Or import the example: **Menu → Import → Examples → @scrokroad/node-red-scrokroad → chat**.
 
 ## Use
 
