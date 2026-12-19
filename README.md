@@ -16,6 +16,8 @@ Requires Node-RED 3.0 or later and Node.js 18 or later.
 
 ## Set up
 
+Step-by-step guide with a first call: https://scrokroad.com/docs/integrations/node-red
+
 1. Create an API key in the Scrokroad console. Credits are prepaid; a per-key spend limit is optional.
 2. Drop a **scrokroad chat** node (palette category **AI**), open it, and add a **Scrokroad** config node with the key. Node-RED keeps the key as a credential, outside the flow file.
 3. Deploy, then press the refresh button next to **Model** to list the models your key can call. That calls `GET /models`, runs no inference and costs nothing.

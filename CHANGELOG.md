@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+- README links the setup guide at scrokroad.com/docs/integrations/node-red. First release published from GitHub Actions through npm Trusted Publishing (provenance); no code change.
+
 ## 0.1.1
 - Renamed to `@scrokroad/node-red-scrokroad` (the Node-RED Flow Library requires a scoped name for new packages). `node-red-contrib-scrokroad` 0.1.0 is deprecated in its favour; no code change.
 
