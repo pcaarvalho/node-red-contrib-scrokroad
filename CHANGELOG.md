@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: link to create an account, and the credit needed before the first call.
+
 ## 0.1.2
 - README links the setup guide at scrokroad.com/docs/integrations/node-red. First release published from GitHub Actions through npm Trusted Publishing (provenance); no code change.
 
