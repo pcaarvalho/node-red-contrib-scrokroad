@@ -38,11 +38,29 @@ Or import the example: **Menu → Import → Examples → @scrokroad/node-red-sc
 | `msg.payload` | The reply text |
 | `msg.scrokroad` | `id`, `model`, `finish_reason`, `usage` (token counts) and `tool_calls`, if any |
 
-Errors (bad key, insufficient credit, unknown model, timeout) are raised as node errors, so a **catch** node can handle them; `msg.scrokroad.error` carries the HTTP status and code.
+Errors (bad key, insufficient credit, unknown model, timeout) are raised as node errors, so a **catch** node can handle them; `msg.scrokroad.error` carries the HTTP status and code. Without a **catch** node the flow stops there and the error only appears in the log.
+
+| `msg.scrokroad.error.code` | HTTP | Meaning |
+|---|---|---|
+| `spend_limit_exceeded` | 402 | The call could take the key past its spend limit |
+| `insufficient_credits` | 402 | The account has no credit for this call |
+| `invalid_api_key`, `api_key_revoked` | 401 | Wrong or revoked key |
+| `upstream_unavailable`, `model_unavailable` | 503 | The model is unavailable right now |
 
 `reasoning_effort: "none"` turns reasoning off on the models whose page lists `off` (DeepSeek V4.1 Flash, the V4.1 Flash 1214 Uncensored variants and Qwen4 35B Uncensored). On other models it is mapped to the lowest level the model has.
 
 Models, prices and context windows: https://scrokroad.com/models?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme
+
+## A spend limit per flow
+
+Create one key per flow, each with its own spend limit, and give each flow its own **Scrokroad** config node. Flows that share a config node share the key and its limit. When a call could take the key past the limit, Scrokroad refuses it before running it and the **catch** node receives `spend_limit_exceeded`; flows with other keys keep running.
+
+Two things to know:
+
+1. **Set Max tokens** (the node's field or `msg.max_tokens`). While a call runs, its maximum possible cost counts against the limit. With Max tokens empty, that maximum is based on the model's full output, so a small limit can refuse even the first call.
+2. **Parallel calls add up.** Each running call counts at its maximum cost, so several at once can be refused with `spend_limit_exceeded` while the key still has room. The same call can work once the others finish.
+
+The limit is a total, not monthly: it does not reset, and a key's limit cannot be changed in the console. To continue, create a new key.
 
 ## What this node sends
 

@@ -3,7 +3,7 @@
 	"version": "0.1.2",
 	"description": "Node-RED node for Scrokroad: open-weight models, including uncensored variants, through one OpenAI-compatible API on prepaid credits",
 	"license": "MIT",
-	"homepage": "https://github.com/pcaarvalho/node-red-contrib-scrokroad#readme",
+	"homepage": "https://scrokroad.com/docs/integrations/node-red",
 	"keywords": [
 		"node-red",
 		"scrokroad",

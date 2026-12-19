@@ -3,6 +3,9 @@
 ## Unreleased
 
 - README: link to create an account, and the credit needed before the first call.
+- README: error codes for the catch node, and how to give each flow its own spend limit (set Max tokens; parallel calls add up).
+- Example flow: Max tokens is set, and a catch node shows the error.
+- package.json: `homepage` points to the setup guide.
 
 ## 0.1.2
 - README links the setup guide at scrokroad.com/docs/integrations/node-red. First release published from GitHub Actions through npm Trusted Publishing (provenance); no code change.

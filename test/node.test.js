@@ -20,7 +20,10 @@ test.before(async () => {
 		req.on('end', () => {
 			seen.push({ method: req.method, url: req.url, auth: req.headers.authorization, ua: req.headers['user-agent'], body: raw ? JSON.parse(raw) : null });
 			res.setHeader('Content-Type', 'application/json');
-			if (req.headers.authorization !== 'Bearer sk_test_synthetic') {
+			if (req.headers.authorization === 'Bearer sk_test_limited') {
+				res.statusCode = 402;
+				res.end(JSON.stringify({ error: { message: 'This API key has reached its spending limit.', code: 'spend_limit_exceeded' } }));
+			} else if (req.headers.authorization !== 'Bearer sk_test_synthetic') {
 				res.statusCode = 401;
 				res.end(JSON.stringify({ error: { message: 'Invalid API key', code: 'invalid_api_key' } }));
 			} else if (req.url === '/v1/models') {
@@ -83,4 +86,23 @@ test('editor model list: ids only, for a deployed config node', async () => {
 	assert.deepEqual(res.body, { models: ['minimax-m3.1-flash', 'qwen4-35b-uncensored'] });
 	assert.ok(!JSON.stringify(res.body).includes('sk_test'));
 	await helper.request().get('/scrokroad/models/nope').expect(404);
+});
+
+test('the example flow sets max_tokens, and its catch node receives a spend-limit refusal', { timeout: 5000 }, async () => {
+	const example = require('../examples/chat.json');
+	const chat = example.find((n) => n.type === 'scrokroad-chat');
+	const server = example.find((n) => n.type === 'scrokroad-config');
+	const debugIds = example.filter((n) => n.type === 'debug').map((n) => n.id);
+	// The shipped flow, with the base URL on the stub and the debug nodes replaced by helpers to read what reaches them.
+	const nodes = example
+		.filter((n) => n.type !== 'inject')
+		.map((n) => (n.type === 'debug' ? { id: n.id, z: 'tab', type: 'helper' } : n === server ? { ...n, baseUrl } : { ...n, z: 'tab' }));
+	await helper.load([scrokroad, require('@node-red/nodes/core/common/25-catch.js')], [{ id: 'tab', type: 'tab', label: 'example' }, ...nodes], { [server.id]: { apiKey: 'sk_test_limited' } });
+	const got = new Promise((resolve) => debugIds.forEach((id) => helper.getNode(id).on('input', (msg) => resolve({ id, msg }))));
+	helper.getNode(chat.id).receive({ payload: 'ping' });
+	const { id, msg } = await got;
+	assert.equal(seen[0].body.max_tokens, 512);
+	assert.equal(example.find((n) => n.id === id).complete, 'scrokroad.error');
+	assert.equal(msg.scrokroad.error.code, 'spend_limit_exceeded');
+	assert.equal(msg.scrokroad.error.status, 402);
 });

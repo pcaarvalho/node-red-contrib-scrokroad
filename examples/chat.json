@@ -1,6 +1,8 @@
 [
   { "id": "a1f0c0de00000001", "type": "inject", "name": "Ask", "props": [{ "p": "payload" }], "payload": "In one sentence, what is a reverse proxy?", "payloadType": "str", "repeat": "", "once": false, "x": 130, "y": 80, "wires": [["a1f0c0de00000002"]] },
-  { "id": "a1f0c0de00000002", "type": "scrokroad-chat", "name": "", "server": "a1f0c0de00000004", "model": "qwen4-35b-uncensored", "system": "", "temperature": "", "maxTokens": "", "reasoningEffort": "none", "timeout": 120000, "x": 330, "y": 80, "wires": [["a1f0c0de00000003"]] },
+  { "id": "a1f0c0de00000002", "type": "scrokroad-chat", "name": "", "server": "a1f0c0de00000004", "model": "qwen4-35b-uncensored", "system": "", "temperature": "", "maxTokens": "512", "reasoningEffort": "none", "timeout": 120000, "x": 330, "y": 80, "wires": [["a1f0c0de00000003"]] },
   { "id": "a1f0c0de00000003", "type": "debug", "name": "Reply", "active": true, "complete": "payload", "x": 530, "y": 80, "wires": [] },
+  { "id": "a1f0c0de00000005", "type": "catch", "name": "Scrokroad error", "scope": ["a1f0c0de00000002"], "uncaught": false, "x": 340, "y": 140, "wires": [["a1f0c0de00000006"]] },
+  { "id": "a1f0c0de00000006", "type": "debug", "name": "Error code and message", "active": true, "tosidebar": true, "complete": "scrokroad.error", "targetType": "msg", "x": 570, "y": 140, "wires": [] },
   { "id": "a1f0c0de00000004", "type": "scrokroad-config", "name": "Scrokroad", "baseUrl": "https://api.scrokroad.com/v1" }
 ]
