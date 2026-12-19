@@ -1,0 +1,62 @@
+# node-red-contrib-scrokroad
+
+A Node-RED node that sends chat requests to [Scrokroad](https://scrokroad.com/?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme) and returns the reply.
+
+Scrokroad serves open-weight models, including uncensored variants, through one OpenAI-compatible API (`https://api.scrokroad.com/v1`) on prepaid USD credits. Use of uncensored models is governed by the [Acceptable Use Policy](https://scrokroad.com/acceptable-use?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme).
+
+## Install
+
+In Node-RED: **Menu → Manage palette → Install**, search `node-red-contrib-scrokroad`. Or, in your Node-RED user directory (usually `~/.node-red`):
+
+```bash
+npm install node-red-contrib-scrokroad
+```
+
+Requires Node-RED 3.0 or later and Node.js 18 or later.
+
+## Set up
+
+1. Create an API key in the Scrokroad console. Credits are prepaid; a per-key spend limit is optional.
+2. Drop a **scrokroad chat** node (palette category **AI**), open it, and add a **Scrokroad** config node with the key. Node-RED keeps the key as a credential, outside the flow file.
+3. Deploy, then press the refresh button next to **Model** to list the models your key can call. That calls `GET /models`, runs no inference and costs nothing.
+
+Or import the example: **Menu → Import → Examples → node-red-contrib-scrokroad → chat**.
+
+## Use
+
+| Input | |
+|---|---|
+| `msg.payload` | A string (the user message) or a conversation: an array of `{role, content}` |
+| `msg.model` | Optional, overrides the node's model |
+| `msg.system` | Optional, overrides the node's system prompt (ignored if the conversation already has a system message) |
+| `msg.temperature`, `msg.max_tokens`, `msg.reasoning_effort`, `msg.tools` | Optional, passed to the API |
+
+| Output | |
+|---|---|
+| `msg.payload` | The reply text |
+| `msg.scrokroad` | `id`, `model`, `finish_reason`, `usage` (token counts) and `tool_calls`, if any |
+
+Errors (bad key, insufficient credit, unknown model, timeout) are raised as node errors, so a **catch** node can handle them; `msg.scrokroad.error` carries the HTTP status and code.
+
+`reasoning_effort: "none"` turns reasoning off on the models whose page lists `off` (DeepSeek V4.1 Flash, the V4.1 Flash 1214 Uncensored variants and Qwen4 35B Uncensored). On other models it is mapped to the lowest level the model has.
+
+Models, prices and context windows: https://scrokroad.com/models?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme
+
+## What this node sends
+
+- Chat requests (messages and the options above) go to the config node's Base URL (`/chat/completions`) with the API key as a Bearer token and the User-Agent `scrokroad-node-red/<version>`. The model list goes to `/models`.
+- Nothing else: no telemetry, no other hosts, no runtime dependencies.
+- Usage is billed to your Scrokroad account. Scrokroad states that it never stores your prompts or completions; see https://scrokroad.com.
+
+## Without this node
+
+Any OpenAI-compatible HTTP request works too: `POST https://api.scrokroad.com/v1/chat/completions` with `Authorization: Bearer <key>`. This node adds the credential handling, the model list and the error handling.
+
+## Develop
+
+```bash
+npm ci
+npm test            # offline: unit tests + the node inside a Node-RED runtime against a local stub
+```
+
+Contact: hello@scrokroad.com · License: MIT

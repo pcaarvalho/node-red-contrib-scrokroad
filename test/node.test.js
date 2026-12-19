@@ -1,0 +1,86 @@
+'use strict';
+
+// Drives the real node inside a Node-RED runtime (node-red-node-test-helper) against a local stub of the API.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const helper = require('node-red-node-test-helper');
+const scrokroad = require('../nodes/scrokroad.js');
+
+helper.init(require.resolve('node-red'));
+
+let stub;
+let baseUrl;
+const seen = [];
+
+test.before(async () => {
+	stub = http.createServer((req, res) => {
+		let raw = '';
+		req.on('data', (c) => (raw += c));
+		req.on('end', () => {
+			seen.push({ method: req.method, url: req.url, auth: req.headers.authorization, ua: req.headers['user-agent'], body: raw ? JSON.parse(raw) : null });
+			res.setHeader('Content-Type', 'application/json');
+			if (req.headers.authorization !== 'Bearer sk_test_synthetic') {
+				res.statusCode = 401;
+				res.end(JSON.stringify({ error: { message: 'Invalid API key', code: 'invalid_api_key' } }));
+			} else if (req.url === '/v1/models') {
+				res.end(JSON.stringify({ data: [{ id: 'qwen4-35b-uncensored' }, { id: 'minimax-m3.1-flash' }] }));
+			} else {
+				res.end(JSON.stringify({ id: 'cmpl-1', model: 'minimax-m3.1-flash', choices: [{ message: { role: 'assistant', content: 'pong' }, finish_reason: 'stop' }], usage: { prompt_tokens: 3, completion_tokens: 1, total_tokens: 4 } }));
+			}
+		});
+	});
+	await new Promise((r) => stub.listen(0, '127.0.0.1', r));
+	baseUrl = `http://127.0.0.1:${stub.address().port}/v1`;
+	await new Promise((r) => helper.startServer(r));
+});
+
+test.after(async () => {
+	await new Promise((r) => helper.stopServer(r));
+	await new Promise((r) => stub.close(r));
+});
+
+test.afterEach(async () => {
+	await helper.unload();
+	seen.length = 0;
+});
+
+function flow(model = 'minimax-m3.1-flash') {
+	return [
+		{ id: 'cfg', type: 'scrokroad-config', name: 'test', baseUrl },
+		{ id: 'n1', type: 'scrokroad-chat', server: 'cfg', model, system: 'Answer in one word.', temperature: '', maxTokens: '8', reasoningEffort: '', timeout: 5000, wires: [['out']] },
+		{ id: 'out', type: 'helper' },
+	];
+}
+
+test('a string payload comes back as the reply text with usage', async () => {
+	await helper.load(scrokroad, flow(), { cfg: { apiKey: 'sk_test_synthetic' } });
+	const out = helper.getNode('out');
+	const got = new Promise((resolve) => out.on('input', resolve));
+	helper.getNode('n1').receive({ payload: 'ping' });
+	const msg = await got;
+	assert.equal(msg.payload, 'pong');
+	assert.equal(msg.scrokroad.model, 'minimax-m3.1-flash');
+	assert.deepEqual(msg.scrokroad.usage, { prompt_tokens: 3, completion_tokens: 1, total_tokens: 4 });
+	assert.equal(seen[0].url, '/v1/chat/completions');
+	assert.match(seen[0].ua, /^scrokroad-node-red\//);
+	assert.deepEqual(seen[0].body, { model: 'minimax-m3.1-flash', messages: [{ role: 'system', content: 'Answer in one word.' }, { role: 'user', content: 'ping' }], max_tokens: 8 });
+});
+
+test('a bad key raises a catchable node error with the HTTP status', async () => {
+	await helper.load(scrokroad, flow(), { cfg: { apiKey: 'wrong' } });
+	const n1 = helper.getNode('n1');
+	const errored = new Promise((resolve) => n1.on('call:error', (call) => resolve(call)));
+	n1.receive({ payload: 'ping' });
+	const call = await errored;
+	assert.match(String(call.args[0].message || call.args[0]), /HTTP 401: Invalid API key/);
+	assert.ok(!JSON.stringify(call.args).includes('wrong'));
+});
+
+test('editor model list: ids only, for a deployed config node', async () => {
+	await helper.load(scrokroad, flow(), { cfg: { apiKey: 'sk_test_synthetic' } });
+	const res = await helper.request().get('/scrokroad/models/cfg').expect(200);
+	assert.deepEqual(res.body, { models: ['minimax-m3.1-flash', 'qwen4-35b-uncensored'] });
+	assert.ok(!JSON.stringify(res.body).includes('sk_test'));
+	await helper.request().get('/scrokroad/models/nope').expect(404);
+});

@@ -1,0 +1,149 @@
+<script type="text/javascript">
+	RED.nodes.registerType('scrokroad-config', {
+		category: 'config',
+		defaults: {
+			name: { value: '' },
+			baseUrl: { value: 'https://api.scrokroad.com/v1', required: true },
+		},
+		credentials: {
+			apiKey: { type: 'password' },
+		},
+		label: function () {
+			return this.name || 'Scrokroad';
+		},
+	});
+</script>
+
+<script type="text/html" data-template-name="scrokroad-config">
+	<div class="form-row">
+		<label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-config-input-name" placeholder="Scrokroad" />
+	</div>
+	<div class="form-row">
+		<label for="node-config-input-apiKey"><i class="fa fa-key"></i> API key</label>
+		<input type="password" id="node-config-input-apiKey" placeholder="sk_sr_..." />
+	</div>
+	<div class="form-row">
+		<label for="node-config-input-baseUrl"><i class="fa fa-globe"></i> Base URL</label>
+		<input type="text" id="node-config-input-baseUrl" />
+	</div>
+</script>
+
+<script type="text/html" data-help-name="scrokroad-config">
+	<p>Your Scrokroad API key and endpoint.</p>
+	<p>Create a key in the Scrokroad console. Node-RED stores it as a credential, outside the flow file. Leave the Base URL as
+		<code>https://api.scrokroad.com/v1</code>.</p>
+</script>
+
+<script type="text/javascript">
+	RED.nodes.registerType('scrokroad-chat', {
+		category: 'AI',
+		color: '#C8FF45',
+		defaults: {
+			name: { value: '' },
+			server: { value: '', type: 'scrokroad-config', required: true },
+			model: { value: 'qwen4-35b-uncensored' },
+			system: { value: '' },
+			temperature: { value: '' },
+			maxTokens: { value: '' },
+			reasoningEffort: { value: '' },
+			timeout: { value: 120000, validate: RED.validators.number(true) },
+		},
+		inputs: 1,
+		outputs: 1,
+		icon: 'scrokroad.svg',
+		label: function () {
+			return this.name || this.model || 'scrokroad chat';
+		},
+		paletteLabel: 'scrokroad chat',
+		oneditprepare: function () {
+			var node = this;
+			$('#scrokroad-load-models').on('click', function () {
+				var server = $('#node-input-server').val();
+				var list = $('#scrokroad-models');
+				list.empty();
+				if (!server || server === '_ADD_') return RED.notify('Select and deploy a Scrokroad config node first', 'warning');
+				$.getJSON('scrokroad/models/' + encodeURIComponent(server))
+					.done(function (data) {
+						(data.models || []).forEach(function (id) {
+							list.append($('<option></option>').attr('value', id));
+						});
+						RED.notify((data.models || []).length + ' models loaded', 'success');
+					})
+					.fail(function (xhr) {
+						RED.notify((xhr.responseJSON && xhr.responseJSON.error) || 'Could not load models', 'error');
+					});
+			});
+		},
+	});
+</script>
+
+<script type="text/html" data-template-name="scrokroad-chat">
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" />
+	</div>
+	<div class="form-row">
+		<label for="node-input-server"><i class="fa fa-key"></i> Config</label>
+		<input type="text" id="node-input-server" />
+	</div>
+	<div class="form-row">
+		<label for="node-input-model"><i class="fa fa-cube"></i> Model</label>
+		<input type="text" id="node-input-model" list="scrokroad-models" style="width: 55%" />
+		<datalist id="scrokroad-models"></datalist>
+		<button type="button" id="scrokroad-load-models" class="red-ui-button" title="List the models your key can call (no cost)"><i class="fa fa-refresh"></i></button>
+	</div>
+	<div class="form-row">
+		<label for="node-input-system"><i class="fa fa-comment"></i> System</label>
+		<input type="text" id="node-input-system" placeholder="optional system prompt" />
+	</div>
+	<div class="form-row">
+		<label for="node-input-temperature"><i class="fa fa-thermometer-half"></i> Temperature</label>
+		<input type="text" id="node-input-temperature" placeholder="model default" />
+	</div>
+	<div class="form-row">
+		<label for="node-input-maxTokens"><i class="fa fa-scissors"></i> Max tokens</label>
+		<input type="text" id="node-input-maxTokens" placeholder="model default" />
+	</div>
+	<div class="form-row">
+		<label for="node-input-reasoningEffort"><i class="fa fa-lightbulb-o"></i> Reasoning</label>
+		<select id="node-input-reasoningEffort">
+			<option value="">Model default</option>
+			<option value="none">None</option>
+			<option value="low">Low</option>
+			<option value="medium">Medium</option>
+			<option value="high">High</option>
+		</select>
+	</div>
+	<div class="form-row">
+		<label for="node-input-timeout"><i class="fa fa-clock-o"></i> Timeout (ms)</label>
+		<input type="text" id="node-input-timeout" />
+	</div>
+</script>
+
+<script type="text/html" data-help-name="scrokroad-chat">
+	<p>Sends a chat request to Scrokroad (OpenAI-compatible Chat Completions) and returns the reply.</p>
+	<h3>Inputs</h3>
+	<dl class="message-properties">
+		<dt>payload <span class="property-type">string | array</span></dt>
+		<dd>The user message, or a whole conversation as an array of <code>{role, content}</code> objects.</dd>
+		<dt class="optional">model <span class="property-type">string</span></dt>
+		<dd>Overrides the node's model.</dd>
+		<dt class="optional">system <span class="property-type">string</span></dt>
+		<dd>Overrides the node's system prompt (ignored when the payload already has a system message).</dd>
+		<dt class="optional">temperature, max_tokens, reasoning_effort, tools</dt>
+		<dd>Passed through to the API.</dd>
+	</dl>
+	<h3>Outputs</h3>
+	<dl class="message-properties">
+		<dt>payload <span class="property-type">string</span></dt>
+		<dd>The reply text.</dd>
+		<dt>scrokroad <span class="property-type">object</span></dt>
+		<dd><code>id</code>, <code>model</code>, <code>finish_reason</code>, <code>usage</code> (token counts) and <code>tool_calls</code>, if any.</dd>
+	</dl>
+	<h3>Details</h3>
+	<p>Errors (bad key, insufficient credit, unknown model, timeout) are raised as node errors, so a <b>catch</b> node can
+		handle them; <code>msg.scrokroad.error</code> carries the HTTP status and code. The refresh button lists the models
+		your key can call; it runs no inference and costs nothing.</p>
+	<p>Usage is billed to your Scrokroad account from prepaid credits.</p>
+</script>
