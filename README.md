@@ -57,7 +57,7 @@ Create one key per flow, each with its own spend limit, and give each flow its o
 
 Two things to know:
 
-1. **Set Max tokens** (the node's field or `msg.max_tokens`). While a call runs, its maximum possible cost counts against the limit. With Max tokens empty, that maximum is based on the model's full output, so a small limit can refuse even the first call.
+1. **Set Max tokens** (the node's field or `msg.max_tokens`). While a call runs, its maximum possible cost counts against the limit. With Max tokens empty, one call can hold everything the key has left, so another call at the same time can be refused. When little is left, the reply can also be cut short: `msg.scrokroad.finish_reason` is then `length`.
 2. **Parallel calls add up.** Each running call counts at its maximum cost, so several at once can be refused with `spend_limit_exceeded` while the key still has room. The same call can work once the others finish.
 
 The limit is a total, not monthly: it does not reset, and a key's limit cannot be changed in the console. To continue, create a new key.
