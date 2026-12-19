@@ -1,6 +1,6 @@
 {
 	"name": "@scrokroad/node-red-scrokroad",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Node-RED node for Scrokroad: open-weight models, including uncensored variants, through one OpenAI-compatible API on prepaid credits",
 	"license": "MIT",
 	"homepage": "https://scrokroad.com/docs/integrations/node-red",

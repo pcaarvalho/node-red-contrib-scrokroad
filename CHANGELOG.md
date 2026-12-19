@@ -1,7 +1,6 @@
 # Changelog
 
-## Unreleased
-
+## 0.1.3
 - README: link to create an account, and the credit needed before the first call.
 - README: error codes for the catch node, and how to give each flow its own spend limit (set Max tokens; parallel calls add up).
 - Example flow: Max tokens is set, and a catch node shows the error.
