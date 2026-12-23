@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- README: the setup steps no longer mention the trial credit.
+
 ## 0.1.4
 - The node turns yellow and says "reply cut: token limit" when `finish_reason` is `length`. The message is sent on as before.
 - Links to create an account and a key in the config node's help. README: how to check for a cut reply, and the trial credit.
