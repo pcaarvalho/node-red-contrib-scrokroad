@@ -26,6 +26,8 @@ test.before(async () => {
 			} else if (req.headers.authorization !== 'Bearer sk_test_synthetic') {
 				res.statusCode = 401;
 				res.end(JSON.stringify({ error: { message: 'Invalid API key', code: 'invalid_api_key' } }));
+			} else if (raw.includes('cut me')) {
+				res.end(JSON.stringify({ id: 'cmpl-2', model: 'minimax-m3.1-flash', choices: [{ message: { role: 'assistant', content: '{"urgency": "h' }, finish_reason: 'length' }], usage: { prompt_tokens: 3, completion_tokens: 8, total_tokens: 11 } }));
 			} else if (req.url === '/v1/models') {
 				res.end(JSON.stringify({ data: [{ id: 'qwen4-35b-uncensored' }, { id: 'minimax-m3.1-flash' }] }));
 			} else {
@@ -105,4 +107,21 @@ test('the example flow sets max_tokens, and its catch node receives a spend-limi
 	assert.equal(example.find((n) => n.id === id).complete, 'scrokroad.error');
 	assert.equal(msg.scrokroad.error.code, 'spend_limit_exceeded');
 	assert.equal(msg.scrokroad.error.status, 402);
+});
+
+test('a reply cut at the token limit is sent on, and the node says so', async () => {
+	await helper.load(scrokroad, flow(), { cfg: { apiKey: 'sk_test_synthetic' } });
+	const node = helper.getNode('n1');
+	const statuses = [];
+	node.status = (s) => statuses.push(s);
+	const ask = (payload) => new Promise((resolve) => {
+		helper.getNode('out').once('input', resolve);
+		node.receive({ payload });
+	});
+	const msg = await ask('cut me');
+	assert.equal(msg.payload, '{"urgency": "h');
+	assert.equal(msg.scrokroad.finish_reason, 'length');
+	assert.deepEqual(statuses.at(-1), { fill: 'yellow', shape: 'dot', text: 'reply cut: token limit' });
+	await ask('ping');
+	assert.equal(statuses.at(-1).fill, 'green');
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+- The node turns yellow and says "reply cut: token limit" when `finish_reason` is `length`. The message is sent on as before.
+- Links to create an account and a key in the config node's help. README: how to check for a cut reply, and the trial credit.
+
 ## 0.1.3
 - README: link to create an account, and the credit needed before the first call.
 - README: error codes for the catch node, and how to give each flow its own spend limit (set Max tokens; parallel calls add up).

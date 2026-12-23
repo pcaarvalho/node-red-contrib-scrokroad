@@ -47,7 +47,9 @@ module.exports = function register(RED) {
 					usage: res.usage,
 					tool_calls: message.tool_calls,
 				};
-				node.status({ fill: 'green', shape: 'dot', text: res.model || body.model });
+				// The API answers 200 for a reply cut at the token limit: only finish_reason says that it is incomplete.
+				if (choice && choice.finish_reason === 'length') node.status({ fill: 'yellow', shape: 'dot', text: 'reply cut: token limit' });
+				else node.status({ fill: 'green', shape: 'dot', text: res.model || body.model });
 				send(msg);
 				done();
 			} catch (err) {
