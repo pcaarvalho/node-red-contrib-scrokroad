@@ -49,7 +49,7 @@ Errors (bad key, insufficient credit, unknown model, timeout) are raised as node
 | `invalid_api_key`, `api_key_revoked` | 401 | Wrong or revoked key |
 | `upstream_unavailable`, `model_unavailable` | 503 | The model is unavailable right now |
 
-`reasoning_effort: "none"` turns reasoning off on the models whose page lists `off` (DeepSeek V4.1 Flash, the V4.1 Flash 1214 Uncensored variants and Qwen4 35B Uncensored). On other models it is mapped to the lowest level the model has.
+`reasoning_effort: "none"` turns reasoning off on the models whose page lists `off` (DeepSeek V4.1 Flash, DeepSeek V4.1 Flash 1214 and its Uncensored variants, and Qwen4 35B Uncensored). On other models it is mapped to the lowest level the model has.
 
 Models, prices and context windows: https://scrokroad.com/models?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme
 
