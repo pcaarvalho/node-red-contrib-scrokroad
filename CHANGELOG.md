@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
+- README, package description and keywords say which uncensored model families the node can call. No code change.
 - README: the setup steps no longer mention the trial credit.
 
 ## 0.1.4

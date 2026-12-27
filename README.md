@@ -1,6 +1,6 @@
 # @scrokroad/node-red-scrokroad
 
-A Node-RED node that sends chat requests to [Scrokroad](https://scrokroad.com/?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme) and returns the reply.
+An uncensored LLM API node for Node-RED: send chat requests to uncensored DeepSeek, GLM, Kimi and Qwen models on [Scrokroad](https://scrokroad.com/?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme) and get the reply in your flow.
 
 Scrokroad serves open-weight models, including uncensored variants, through one OpenAI-compatible API (`https://api.scrokroad.com/v1`) on prepaid USD credits. Use of uncensored models is governed by the [Acceptable Use Policy](https://scrokroad.com/acceptable-use?utm_source=node-red&utm_medium=plugin&utm_campaign=distribution-1217&utm_content=readme).
 

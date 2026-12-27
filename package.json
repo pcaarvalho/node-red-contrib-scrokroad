@@ -1,7 +1,7 @@
 {
 	"name": "@scrokroad/node-red-scrokroad",
-	"version": "0.1.4",
-	"description": "Node-RED node for Scrokroad: open-weight models, including uncensored variants, through one OpenAI-compatible API on prepaid credits",
+	"version": "0.1.5",
+	"description": "Uncensored LLM API node for Node-RED: uncensored DeepSeek, GLM, Kimi and Qwen open-weight models, plus original DeepSeek and Kimi, through Scrokroad's OpenAI-compatible API",
 	"license": "MIT",
 	"homepage": "https://scrokroad.com/docs/integrations/node-red",
 	"keywords": [
@@ -11,7 +11,13 @@
 		"openai-compatible",
 		"chat",
 		"ai",
-		"open-weight"
+		"open-weight",
+		"uncensored",
+		"uncensored-llm",
+		"deepseek",
+		"glm",
+		"kimi",
+		"qwen"
 	],
 	"author": {
 		"name": "Scrokroad",
